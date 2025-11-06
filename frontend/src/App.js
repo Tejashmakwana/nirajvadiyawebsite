@@ -205,7 +205,7 @@ function App() {
               <div className="relative">
                 <div className="absolute -inset-4 bg-gradient-to-br from-slate-200 to-slate-300 rounded-full blur-2xl opacity-30"></div>
                 <img
-                  src="https://images.unsplash.com/photo-1560250097-0b93528c311a?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NDQ2Mzl8MHwxfHNlYXJjaHwxfHxwcm9mZXNzaW9uYWwlMjBoZWFkc2hvdHxlbnwwfHx8fDE3NjI0MjUzODZ8MA&ixlib=rb-4.1.0&q=85"
+                  src="https://nirajviradiya.com/images/slider/swiper/1_1.jpg"
                   alt="Niraj K. Viradiya"
                   className="relative rounded-full w-80 h-80 object-cover border-8 border-white shadow-2xl mx-auto"
                   data-testid="hero-image"
