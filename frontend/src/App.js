@@ -85,6 +85,9 @@ function App() {
               <button onClick={() => scrollToSection('about')} className="text-slate-700 hover:text-slate-900 transition-colors text-sm font-medium" data-testid="nav-about">
                 About
               </button>
+              <button onClick={() => scrollToSection('projects')} className="text-slate-700 hover:text-slate-900 transition-colors text-sm font-medium" data-testid="nav-projects">
+                Projects
+              </button>
               <button onClick={() => scrollToSection('experience')} className="text-slate-700 hover:text-slate-900 transition-colors text-sm font-medium" data-testid="nav-experience">
                 Experience
               </button>
