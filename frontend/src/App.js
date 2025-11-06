@@ -331,8 +331,56 @@ function App() {
         </div>
       </section>
 
+      {/* Projects Section */}
+      <section id="projects" className="py-24 bg-white" data-testid="projects-section">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="text-center mb-16">
+            <h2 className="text-4xl sm:text-5xl font-serif font-bold text-slate-900 mb-4" data-testid="projects-heading">
+              My Latest Works
+            </h2>
+            <p className="text-lg text-slate-600 max-w-2xl mx-auto" data-testid="projects-subheading">
+              A showcase of impactful projects that blend creativity, strategy, and authentic storytelling
+            </p>
+          </div>
+
+          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+            {portfolioData.projects.map((project, idx) => (
+              <div key={project.id} className="group relative bg-white rounded-2xl overflow-hidden shadow-lg border border-slate-200 hover:shadow-2xl transition-all duration-300" data-testid={`project-card-${idx}`}>
+                <div className="relative h-64 overflow-hidden">
+                  <img
+                    src={project.image}
+                    alt={project.title}
+                    className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
+                    data-testid={`project-image-${idx}`}
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-slate-900/80 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
+                </div>
+                <div className="p-6">
+                  <div className="text-xs font-medium text-slate-500 uppercase tracking-wide mb-2" data-testid={`project-category-${idx}`}>
+                    {project.category}
+                  </div>
+                  <h3 className="text-xl font-bold text-slate-900 mb-2 group-hover:text-slate-700 transition-colors" data-testid={`project-title-${idx}`}>
+                    {project.title}
+                  </h3>
+                  <p className="text-slate-600 text-sm mb-4 line-clamp-2" data-testid={`project-description-${idx}`}>
+                    {project.description}
+                  </p>
+                  <div className="flex flex-wrap gap-2">
+                    {project.tags.map((tag, tagIdx) => (
+                      <span key={tagIdx} className="px-3 py-1 bg-slate-100 text-slate-700 rounded-full text-xs" data-testid={`project-tag-${idx}-${tagIdx}`}>
+                        {tag}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
       {/* Experience & Education Section */}
-      <section id="experience" className="py-24 bg-white" data-testid="experience-section">
+      <section id="experience" className="py-24 bg-slate-50" data-testid="experience-section">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <h2 className="text-4xl sm:text-5xl font-serif font-bold text-slate-900 mb-16 text-center" data-testid="experience-heading">
             Education & Experience
