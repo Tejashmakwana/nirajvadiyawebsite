@@ -6,7 +6,7 @@ import os
 import logging
 from pathlib import Path
 from pydantic import BaseModel, Field, ConfigDict
-from typing import List
+from typing import List, Optional
 import uuid
 from datetime import datetime, timezone
 
@@ -27,44 +27,115 @@ api_router = APIRouter(prefix="/api")
 
 
 # Define Models
-class StatusCheck(BaseModel):
-    model_config = ConfigDict(extra="ignore")  # Ignore MongoDB's _id field
+class ContactMessage(BaseModel):
+    model_config = ConfigDict(extra="ignore")
     
     id: str = Field(default_factory=lambda: str(uuid.uuid4()))
-    client_name: str
+    name: str
+    email: str
+    subject: Optional[str] = None
+    message: str
     timestamp: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
 
-class StatusCheckCreate(BaseModel):
-    client_name: str
+class ContactMessageCreate(BaseModel):
+    name: str
+    email: str
+    subject: Optional[str] = None
+    message: str
 
-# Add your routes to the router instead of directly to app
-@api_router.get("/")
-async def root():
-    return {"message": "Hello World"}
+# Portfolio data endpoint
+@api_router.get("/portfolio")
+async def get_portfolio():
+    return {
+        "name": "Niraj K. Viradiya",
+        "title": "Media Creator & Content Strategist",
+        "location": "Based in India",
+        "tagline": "I Would Honestly say I'm in the turtle's Race. 🐢",
+        "bio": "Niraj is an upcoming media magnet with a growing community of life affirmative audience. He enjoys fitness by cycling and rowing. A natural-born comedian for friends and family he knows how to lighten up the darkness in our spaces and lives.",
+        "email": "nirajkviraddiya@gmail.com",
+        "social": {
+            "instagram": "https://instagram.com/nirajviradiya",
+            "linkedin": "https://linkedin.com/in/nirajviradiya",
+            "twitter": "https://twitter.com/nirajviradiya",
+            "github": "https://github.com/nirajviradiya"
+        },
+        "interests": [
+            "Soulmate", "Wisdom", "Food", "Travel", "Love", "Home",
+            "Knowledge", "Life", "Friends", "Happiness", "Spirituality", "World"
+        ],
+        "skills": [
+            {"name": "Content Creation", "level": 95},
+            {"name": "Social Media Strategy", "level": 90},
+            {"name": "Community Building", "level": 88},
+            {"name": "Storytelling", "level": 92}
+        ],
+        "stats": {
+            "experience": "5+",
+            "projects": "50+",
+            "community": "10K+",
+            "satisfaction": "98%"
+        },
+        "services": [
+            "Content Strategy",
+            "Media Production",
+            "Community Management",
+            "Brand Development",
+            "Social Media Marketing",
+            "Creative Consulting"
+        ],
+        "experience": [
+            {
+                "year": "2020-PRESENT",
+                "title": "Content Creator & Strategist",
+                "company": "Independent",
+                "location": "India"
+            },
+            {
+                "year": "2018-2020",
+                "title": "Social Media Manager",
+                "company": "Digital Agency",
+                "location": "India"
+            },
+            {
+                "year": "2016-2018",
+                "title": "Content Writer",
+                "company": "Media House",
+                "location": "India"
+            }
+        ],
+        "education": [
+            {
+                "year": "2014-2018",
+                "degree": "Bachelor in Mass Communication",
+                "institution": "University of Mumbai",
+                "location": "India"
+            }
+        ]
+    }
 
-@api_router.post("/status", response_model=StatusCheck)
-async def create_status_check(input: StatusCheckCreate):
-    status_dict = input.model_dump()
-    status_obj = StatusCheck(**status_dict)
+# Contact message endpoints
+@api_router.post("/contact", response_model=ContactMessage)
+async def create_contact_message(input: ContactMessageCreate):
+    message_dict = input.model_dump()
+    message_obj = ContactMessage(**message_dict)
     
     # Convert to dict and serialize datetime to ISO string for MongoDB
-    doc = status_obj.model_dump()
+    doc = message_obj.model_dump()
     doc['timestamp'] = doc['timestamp'].isoformat()
     
-    _ = await db.status_checks.insert_one(doc)
-    return status_obj
+    _ = await db.contact_messages.insert_one(doc)
+    return message_obj
 
-@api_router.get("/status", response_model=List[StatusCheck])
-async def get_status_checks():
-    # Exclude MongoDB's _id field from the query results
-    status_checks = await db.status_checks.find({}, {"_id": 0}).to_list(1000)
+@api_router.get("/contact", response_model=List[ContactMessage])
+async def get_contact_messages():
+    messages = await db.contact_messages.find({}, {"_id": 0}).to_list(1000)
     
     # Convert ISO string timestamps back to datetime objects
-    for check in status_checks:
-        if isinstance(check['timestamp'], str):
-            check['timestamp'] = datetime.fromisoformat(check['timestamp'])
+    for msg in messages:
+        if isinstance(msg['timestamp'], str):
+            msg['timestamp'] = datetime.fromisoformat(msg['timestamp'])
     
-    return status_checks
+    return messages
 
 # Include the router in the main app
 app.include_router(api_router)
