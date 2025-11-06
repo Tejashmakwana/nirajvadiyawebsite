@@ -127,6 +127,9 @@ function App() {
               <button onClick={() => scrollToSection('about')} className="block w-full text-left text-slate-700 hover:text-slate-900 transition-colors py-2" data-testid="mobile-nav-about">
                 About
               </button>
+              <button onClick={() => scrollToSection('projects')} className="block w-full text-left text-slate-700 hover:text-slate-900 transition-colors py-2" data-testid="mobile-nav-projects">
+                Projects
+              </button>
               <button onClick={() => scrollToSection('experience')} className="block w-full text-left text-slate-700 hover:text-slate-900 transition-colors py-2" data-testid="mobile-nav-experience">
                 Experience
               </button>
