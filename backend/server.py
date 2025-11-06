@@ -83,6 +83,56 @@ async def get_portfolio():
             "Social Media Marketing",
             "Creative Consulting"
         ],
+        "projects": [
+            {
+                "id": 1,
+                "title": "Life Affirmative Content Series",
+                "category": "Content Creation",
+                "description": "A comprehensive video series focusing on positive living and personal growth, reaching over 50K viewers.",
+                "image": "https://images.unsplash.com/photo-1611162617213-7d7a39e9b1d7?w=800&q=80",
+                "tags": ["Video", "Community", "Storytelling"]
+            },
+            {
+                "id": 2,
+                "title": "Fitness Journey Campaign",
+                "category": "Social Media",
+                "description": "Documented cycling and rowing fitness journey, inspiring thousands to start their wellness path.",
+                "image": "https://images.unsplash.com/photo-1534438327276-14e5300c3a48?w=800&q=80",
+                "tags": ["Fitness", "Inspiration", "Content"]
+            },
+            {
+                "id": 3,
+                "title": "Community Engagement Platform",
+                "category": "Strategy",
+                "description": "Built and managed a thriving online community focused on wisdom, spirituality, and personal development.",
+                "image": "https://images.unsplash.com/photo-1522071820081-009f0129c71c?w=800&q=80",
+                "tags": ["Community", "Engagement", "Growth"]
+            },
+            {
+                "id": 4,
+                "title": "Brand Storytelling Workshop",
+                "category": "Education",
+                "description": "Conducted workshops teaching authentic brand storytelling and content creation strategies.",
+                "image": "https://images.unsplash.com/photo-1557804506-669a67965ba0?w=800&q=80",
+                "tags": ["Workshop", "Education", "Branding"]
+            },
+            {
+                "id": 5,
+                "title": "Travel & Culture Vlogs",
+                "category": "Video Content",
+                "description": "Created engaging travel content exploring diverse cultures and sharing life experiences.",
+                "image": "https://images.unsplash.com/photo-1488646953014-85cb44e25828?w=800&q=80",
+                "tags": ["Travel", "Video", "Culture"]
+            },
+            {
+                "id": 6,
+                "title": "Comedy & Wellness Series",
+                "category": "Entertainment",
+                "description": "A unique blend of comedy and wellness content helping people find joy in everyday moments.",
+                "image": "https://images.unsplash.com/photo-1527525443983-6e60c75fff46?w=800&q=80",
+                "tags": ["Comedy", "Wellness", "Entertainment"]
+            }
+        ],
         "experience": [
             {
                 "year": "2020-PRESENT",
