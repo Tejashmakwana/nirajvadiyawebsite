@@ -195,7 +195,7 @@ function App() {
                   <Send className="mr-2" size={18} />
                   Get In Touch
                 </Button>
-                <Button onClick={() => scrollToSection('experience')} variant="outline" size="lg" data-testid="cta-view-work">
+                <Button onClick={() => scrollToSection('projects')} variant="outline" size="lg" data-testid="cta-view-work">
                   View My Work
                 </Button>
               </div>
