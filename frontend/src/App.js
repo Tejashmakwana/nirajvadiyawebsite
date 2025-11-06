@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import "@/App.css";
 import axios from "axios";
-import { Mail, MapPin, Phone, Github, Linkedin, Twitter, Instagram, Send, Menu, X } from "lucide-react";
+import { Mail, Menu, X, ChevronLeft, ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -14,10 +14,9 @@ function App() {
   const [portfolioData, setPortfolioData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [currentSlide, setCurrentSlide] = useState(0);
   const [formData, setFormData] = useState({
-    name: "",
     email: "",
-    subject: "",
     message: ""
   });
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -25,6 +24,15 @@ function App() {
   useEffect(() => {
     fetchPortfolioData();
   }, []);
+
+  useEffect(() => {
+    if (portfolioData && portfolioData.carouselImages) {
+      const interval = setInterval(() => {
+        setCurrentSlide((prev) => (prev + 1) % portfolioData.carouselImages.length);
+      }, 4000);
+      return () => clearInterval(interval);
+    }
+  }, [portfolioData]);
 
   const fetchPortfolioData = async () => {
     try {
@@ -46,12 +54,24 @@ function App() {
     setIsSubmitting(true);
     try {
       await axios.post(`${API}/contact`, formData);
-      toast.success("Message sent successfully! I'll get back to you soon.");
-      setFormData({ name: "", email: "", subject: "", message: "" });
+      toast.success("Message sent successfully!");
+      setFormData({ email: "", message: "" });
     } catch (error) {
       toast.error("Failed to send message. Please try again.");
     } finally {
       setIsSubmitting(false);
+    }
+  };
+
+  const nextSlide = () => {
+    if (portfolioData && portfolioData.carouselImages) {
+      setCurrentSlide((prev) => (prev + 1) % portfolioData.carouselImages.length);
+    }
+  };
+
+  const prevSlide = () => {
+    if (portfolioData && portfolioData.carouselImages) {
+      setCurrentSlide((prev) => (prev - 1 + portfolioData.carouselImages.length) % portfolioData.carouselImages.length);
     }
   };
 
@@ -65,8 +85,8 @@ function App() {
 
   if (loading || !portfolioData) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-slate-50 to-slate-100">
-        <div className="animate-pulse text-2xl font-light text-slate-600">Loading...</div>
+      <div className="min-h-screen flex items-center justify-center bg-[#f5f3f0]">
+        <div className="animate-pulse text-2xl font-light text-slate-800">Loading...</div>
       </div>
     );
   }
@@ -74,45 +94,31 @@ function App() {
   return (
     <div className="App">
       {/* Navigation */}
-      <nav className="fixed top-0 left-0 right-0 z-50 bg-white/80 backdrop-blur-xl border-b border-slate-200">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center justify-between h-16">
+      <nav className="fixed top-0 left-0 right-0 z-50 bg-[#f5f3f0]/95 backdrop-blur-sm border-b border-slate-200">
+        <div className="max-w-7xl mx-auto px-6 lg:px-12">
+          <div className="flex items-center justify-between h-20">
             <div className="flex items-center">
-              <span className="text-2xl font-serif font-bold text-slate-900">NK</span>
+              <span className="text-2xl font-bold" style={{fontFamily: '"Space Grotesk", sans-serif'}} data-testid="logo">
+                <span className="text-slate-900">NIRAJ</span>
+                <span className="text-slate-600 font-light italic ml-1">K. Viradiya</span>
+              </span>
             </div>
             
             <div className="hidden md:flex items-center space-x-8">
-              <button onClick={() => scrollToSection('about')} className="text-slate-700 hover:text-slate-900 transition-colors text-sm font-medium" data-testid="nav-about">
+              <button onClick={() => scrollToSection('about')} className="text-slate-700 hover:text-slate-900 transition-colors text-sm uppercase tracking-wider font-medium" data-testid="nav-about">
                 About
               </button>
-              <button onClick={() => scrollToSection('projects')} className="text-slate-700 hover:text-slate-900 transition-colors text-sm font-medium" data-testid="nav-projects">
-                Projects
+              <button onClick={() => scrollToSection('interests')} className="text-slate-700 hover:text-slate-900 transition-colors text-sm uppercase tracking-wider font-medium" data-testid="nav-interests">
+                Interests
               </button>
-              <button onClick={() => scrollToSection('experience')} className="text-slate-700 hover:text-slate-900 transition-colors text-sm font-medium" data-testid="nav-experience">
-                Experience
-              </button>
-              <button onClick={() => scrollToSection('skills')} className="text-slate-700 hover:text-slate-900 transition-colors text-sm font-medium" data-testid="nav-skills">
-                Skills
-              </button>
-              <button onClick={() => scrollToSection('contact')} className="text-slate-700 hover:text-slate-900 transition-colors text-sm font-medium" data-testid="nav-contact">
+              <button onClick={() => scrollToSection('contact')} className="text-slate-700 hover:text-slate-900 transition-colors text-sm uppercase tracking-wider font-medium" data-testid="nav-contact">
                 Contact
               </button>
-              <div className="flex items-center space-x-3">
-                <a href={portfolioData.social.linkedin} target="_blank" rel="noopener noreferrer" className="text-slate-600 hover:text-slate-900 transition-colors" data-testid="nav-linkedin">
-                  <Linkedin size={18} />
-                </a>
-                <a href={portfolioData.social.twitter} target="_blank" rel="noopener noreferrer" className="text-slate-600 hover:text-slate-900 transition-colors" data-testid="nav-twitter">
-                  <Twitter size={18} />
-                </a>
-                <a href={portfolioData.social.instagram} target="_blank" rel="noopener noreferrer" className="text-slate-600 hover:text-slate-900 transition-colors" data-testid="nav-instagram">
-                  <Instagram size={18} />
-                </a>
-              </div>
             </div>
 
             <button
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="md:hidden text-slate-700"
+              className="md:hidden text-slate-700 w-10 h-10 flex items-center justify-center"
               data-testid="mobile-menu-toggle"
             >
               {mobileMenuOpen ? <X size={24} /> : <Menu size={24} />}
@@ -122,113 +128,69 @@ function App() {
 
         {/* Mobile Menu */}
         {mobileMenuOpen && (
-          <div className="md:hidden bg-white border-t border-slate-200" data-testid="mobile-menu">
-            <div className="px-4 py-4 space-y-3">
-              <button onClick={() => scrollToSection('about')} className="block w-full text-left text-slate-700 hover:text-slate-900 transition-colors py-2" data-testid="mobile-nav-about">
+          <div className="md:hidden bg-[#f5f3f0] border-t border-slate-200" data-testid="mobile-menu">
+            <div className="px-6 py-6 space-y-4">
+              <button onClick={() => scrollToSection('about')} className="block w-full text-left text-slate-700 hover:text-slate-900 transition-colors py-2 uppercase tracking-wider" data-testid="mobile-nav-about">
                 About
               </button>
-              <button onClick={() => scrollToSection('projects')} className="block w-full text-left text-slate-700 hover:text-slate-900 transition-colors py-2" data-testid="mobile-nav-projects">
-                Projects
+              <button onClick={() => scrollToSection('interests')} className="block w-full text-left text-slate-700 hover:text-slate-900 transition-colors py-2 uppercase tracking-wider" data-testid="mobile-nav-interests">
+                Interests
               </button>
-              <button onClick={() => scrollToSection('experience')} className="block w-full text-left text-slate-700 hover:text-slate-900 transition-colors py-2" data-testid="mobile-nav-experience">
-                Experience
-              </button>
-              <button onClick={() => scrollToSection('skills')} className="block w-full text-left text-slate-700 hover:text-slate-900 transition-colors py-2" data-testid="mobile-nav-skills">
-                Skills
-              </button>
-              <button onClick={() => scrollToSection('contact')} className="block w-full text-left text-slate-700 hover:text-slate-900 transition-colors py-2" data-testid="mobile-nav-contact">
+              <button onClick={() => scrollToSection('contact')} className="block w-full text-left text-slate-700 hover:text-slate-900 transition-colors py-2 uppercase tracking-wider" data-testid="mobile-nav-contact">
                 Contact
               </button>
-              <div className="flex items-center space-x-4 pt-2">
-                <a href={portfolioData.social.linkedin} target="_blank" rel="noopener noreferrer" className="text-slate-600" data-testid="mobile-nav-linkedin">
-                  <Linkedin size={20} />
-                </a>
-                <a href={portfolioData.social.twitter} target="_blank" rel="noopener noreferrer" className="text-slate-600" data-testid="mobile-nav-twitter">
-                  <Twitter size={20} />
-                </a>
-                <a href={portfolioData.social.instagram} target="_blank" rel="noopener noreferrer" className="text-slate-600" data-testid="mobile-nav-instagram">
-                  <Instagram size={20} />
-                </a>
-              </div>
             </div>
           </div>
         )}
       </nav>
 
       {/* Hero Section */}
-      <section className="hero-section relative min-h-screen flex items-center pt-16" data-testid="hero-section">
-        <div className="absolute inset-0 overflow-hidden">
-          <div className="absolute top-20 right-10 w-96 h-96 bg-gradient-to-br from-blue-100/40 to-purple-100/40 rounded-full blur-3xl"></div>
-          <div className="absolute bottom-20 left-10 w-80 h-80 bg-gradient-to-tr from-pink-100/40 to-orange-100/40 rounded-full blur-3xl"></div>
-        </div>
-        
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 relative z-10">
-          <div className="grid lg:grid-cols-2 gap-12 items-center">
+      <section className="hero-section relative min-h-screen flex items-center pt-20 bg-[#f5f3f0]" data-testid="hero-section">
+        <div className="max-w-7xl mx-auto px-6 lg:px-12 py-20 w-full">
+          <div className="grid lg:grid-cols-2 gap-16 items-center">
+            {/* Left Content */}
             <div className="space-y-8">
-              <div className="space-y-4">
-                <h1 className="text-5xl sm:text-6xl lg:text-7xl font-serif font-bold text-slate-900 leading-tight" data-testid="hero-name">
-                  {portfolioData.name}
+              <div className="space-y-6">
+                <p className="text-lg text-slate-600 font-light italic" style={{fontFamily: '"Crimson Text", serif'}} data-testid="hero-greeting">
+                  Hey, I'm Niraj
+                </p>
+                <h1 className="text-5xl sm:text-6xl lg:text-7xl leading-tight" data-testid="hero-tagline">
+                  <span className="block font-bold text-slate-900" style={{fontFamily: '"Space Grotesk", sans-serif'}}>BUILDING</span>
+                  <span className="block font-light italic text-slate-800" style={{fontFamily: '"Crimson Text", serif', fontSize: '0.85em'}}>Meaningful</span>
+                  <span className="block font-bold text-slate-900" style={{fontFamily: '"Space Grotesk", sans-serif'}}>& IMPACTFUL</span>
+                  <span className="block font-bold text-slate-900" style={{fontFamily: '"Space Grotesk", sans-serif'}}>CONNECTIONS</span>
                 </h1>
-                <p className="text-xl sm:text-2xl text-slate-600 font-light" data-testid="hero-title">
-                  {portfolioData.title}
-                </p>
-                <p className="flex items-center text-slate-500 text-lg" data-testid="hero-location">
-                  <MapPin size={20} className="mr-2" />
-                  {portfolioData.location}
-                </p>
-              </div>
-              
-              <p className="text-lg text-slate-700 italic" data-testid="hero-tagline">
-                {portfolioData.tagline}
-              </p>
-
-              <div className="flex flex-wrap gap-3">
-                {portfolioData.interests.slice(0, 6).map((interest, idx) => (
-                  <span key={idx} className="px-4 py-2 bg-slate-100 text-slate-700 rounded-full text-sm font-medium" data-testid={`interest-${idx}`}>
-                    #{interest}
-                  </span>
-                ))}
               </div>
 
-              <div className="flex flex-wrap gap-4 pt-4">
-                <Button onClick={() => scrollToSection('contact')} size="lg" className="bg-slate-900 hover:bg-slate-800" data-testid="cta-contact">
-                  <Send className="mr-2" size={18} />
-                  Get In Touch
-                </Button>
-                <Button onClick={() => scrollToSection('projects')} variant="outline" size="lg" data-testid="cta-view-work">
-                  View My Work
+              <div className="pt-4">
+                <Button 
+                  onClick={() => scrollToSection('contact')} 
+                  className="bg-slate-900 hover:bg-slate-800 text-white px-8 py-6 text-base rounded-full group"
+                  data-testid="cta-button"
+                >
+                  Get in touch
+                  <span className="ml-2 inline-block group-hover:translate-x-1 transition-transform">→</span>
                 </Button>
               </div>
             </div>
 
-            <div className="relative lg:pl-12">
+            {/* Right Image */}
+            <div className="relative">
               <div className="relative">
-                <div className="absolute -inset-4 bg-gradient-to-br from-slate-200 to-slate-300 rounded-full blur-2xl opacity-30"></div>
                 <img
-                  src="https://nirajviradiya.com/images/slider/swiper/1_1.jpg"
+                  src={portfolioData.profileImage}
                   alt="Niraj K. Viradiya"
-                  className="relative rounded-full w-80 h-80 object-cover border-8 border-white shadow-2xl mx-auto"
+                  className="w-full h-auto object-cover shadow-2xl"
+                  style={{filter: 'grayscale(20%) contrast(1.1)'}}
                   data-testid="hero-image"
                 />
               </div>
               
-              <div className="grid grid-cols-2 gap-4 mt-8">
-                <div className="bg-white p-6 rounded-2xl shadow-lg border border-slate-200" data-testid="stat-experience">
-                  <div className="text-3xl font-bold text-slate-900">{portfolioData.stats.experience}</div>
-                  <div className="text-sm text-slate-600 mt-1">Years Experience</div>
-                </div>
-                <div className="bg-white p-6 rounded-2xl shadow-lg border border-slate-200" data-testid="stat-projects">
-                  <div className="text-3xl font-bold text-slate-900">{portfolioData.stats.projects}</div>
-                  <div className="text-sm text-slate-600 mt-1">Projects Done</div>
-                </div>
-                <div className="bg-white p-6 rounded-2xl shadow-lg border border-slate-200" data-testid="stat-community">
-                  <div className="text-3xl font-bold text-slate-900">{portfolioData.stats.community}</div>
-                  <div className="text-sm text-slate-600 mt-1">Community Size</div>
-                </div>
-                <div className="bg-white p-6 rounded-2xl shadow-lg border border-slate-200" data-testid="stat-satisfaction">
-                  <div className="text-3xl font-bold text-slate-900">{portfolioData.stats.satisfaction}</div>
-                  <div className="text-sm text-slate-600 mt-1">Satisfaction Rate</div>
-                </div>
+              {/* Vertical Text */}
+              <div className="hidden lg:block absolute -right-12 top-1/2 -translate-y-1/2">
+                <p className="text-sm uppercase tracking-widest text-slate-500" style={{writingMode: 'vertical-rl', letterSpacing: '0.3em'}} data-testid="vertical-label">
+                  MEDIA CREATOR
+                </p>
               </div>
             </div>
           </div>
@@ -236,315 +198,182 @@ function App() {
       </section>
 
       {/* About Section */}
-      <section id="about" className="py-24 bg-white" data-testid="about-section">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid lg:grid-cols-2 gap-16 items-start">
+      <section id="about" className="py-32 bg-white" data-testid="about-section">
+        <div className="max-w-6xl mx-auto px-6 lg:px-12">
+          <div className="grid lg:grid-cols-2 gap-16 items-center">
             <div>
-              <h2 className="text-4xl sm:text-5xl font-serif font-bold text-slate-900 mb-6" data-testid="about-heading">
-                Biography
+              <h2 className="text-4xl font-bold text-slate-900 mb-8" style={{fontFamily: '"Crimson Text", serif'}} data-testid="about-heading">
+                {portfolioData.tagline}
               </h2>
-              <p className="text-lg text-slate-700 leading-relaxed" data-testid="about-bio">
+            </div>
+            <div>
+              <p className="text-lg text-slate-600 leading-relaxed" style={{fontFamily: '"Inter", sans-serif'}} data-testid="about-bio">
                 {portfolioData.bio}
               </p>
-              
-              <div className="mt-12 space-y-6">
-                <h3 className="text-2xl font-serif font-bold text-slate-900" data-testid="services-heading">Services</h3>
-                <div className="grid grid-cols-2 gap-4">
-                  {portfolioData.services.map((service, idx) => (
-                    <div key={idx} className="flex items-center space-x-2" data-testid={`service-${idx}`}>
-                      <div className="w-2 h-2 bg-slate-900 rounded-full"></div>
-                      <span className="text-slate-700">{service}</span>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            </div>
-
-            <div className="space-y-8">
-              <div>
-                <h3 className="text-2xl font-serif font-bold text-slate-900 mb-6" data-testid="contact-info-heading">Contact Information</h3>
-                <div className="space-y-4">
-                  <div className="flex items-start space-x-3" data-testid="contact-location">
-                    <MapPin size={20} className="text-slate-600 mt-1" />
-                    <div>
-                      <div className="font-medium text-slate-900">Location</div>
-                      <div className="text-slate-600">{portfolioData.location}</div>
-                    </div>
-                  </div>
-                  <div className="flex items-start space-x-3" data-testid="contact-email">
-                    <Mail size={20} className="text-slate-600 mt-1" />
-                    <div>
-                      <div className="font-medium text-slate-900">Email</div>
-                      <a href={`mailto:${portfolioData.email}`} className="text-slate-600 hover:text-slate-900">
-                        {portfolioData.email}
-                      </a>
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              <div>
-                <h3 className="text-2xl font-serif font-bold text-slate-900 mb-6" data-testid="social-heading">Connect With Me</h3>
-                <div className="flex space-x-4">
-                  <a href={portfolioData.social.linkedin} target="_blank" rel="noopener noreferrer" className="w-12 h-12 bg-slate-100 hover:bg-slate-900 hover:text-white rounded-full flex items-center justify-center transition-all" data-testid="social-linkedin">
-                    <Linkedin size={20} />
-                  </a>
-                  <a href={portfolioData.social.twitter} target="_blank" rel="noopener noreferrer" className="w-12 h-12 bg-slate-100 hover:bg-slate-900 hover:text-white rounded-full flex items-center justify-center transition-all" data-testid="social-twitter">
-                    <Twitter size={20} />
-                  </a>
-                  <a href={portfolioData.social.instagram} target="_blank" rel="noopener noreferrer" className="w-12 h-12 bg-slate-100 hover:bg-slate-900 hover:text-white rounded-full flex items-center justify-center transition-all" data-testid="social-instagram">
-                    <Instagram size={20} />
-                  </a>
-                  <a href={portfolioData.social.github} target="_blank" rel="noopener noreferrer" className="w-12 h-12 bg-slate-100 hover:bg-slate-900 hover:text-white rounded-full flex items-center justify-center transition-all" data-testid="social-github">
-                    <Github size={20} />
-                  </a>
-                </div>
-              </div>
             </div>
           </div>
         </div>
       </section>
 
-      {/* Skills Section */}
-      <section id="skills" className="py-24 bg-white" data-testid="skills-section">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <h2 className="text-4xl sm:text-5xl font-serif font-bold text-slate-900 mb-12 text-center" data-testid="skills-heading">
-            My Advantages
-          </h2>
-          <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-8">
-            {portfolioData.skills.map((skill, idx) => (
-              <div key={idx} className="bg-white p-8 rounded-2xl shadow-lg border border-slate-200 hover:shadow-xl transition-shadow" data-testid={`skill-card-${idx}`}>
-                <div className="space-y-4">
-                  <h3 className="text-xl font-bold text-slate-900" data-testid={`skill-name-${idx}`}>{skill.name}</h3>
-                  <div className="relative pt-1">
-                    <div className="flex mb-2 items-center justify-between">
-                      <div>
-                        <span className="text-3xl font-bold text-slate-900" data-testid={`skill-level-${idx}`}>{skill.level}%</span>
-                      </div>
-                    </div>
-                    <div className="overflow-hidden h-2 text-xs flex rounded-full bg-slate-200">
-                      <div
-                        style={{ width: `${skill.level}%` }}
-                        className="shadow-none flex flex-col text-center whitespace-nowrap text-white justify-center bg-slate-900 transition-all duration-500"
-                        data-testid={`skill-bar-${idx}`}
-                      ></div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Projects Section */}
-      <section id="projects" className="py-24 bg-white" data-testid="projects-section">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center mb-16">
-            <h2 className="text-4xl sm:text-5xl font-serif font-bold text-slate-900 mb-4" data-testid="projects-heading">
-              My Latest Works
-            </h2>
-            <p className="text-lg text-slate-600 max-w-2xl mx-auto" data-testid="projects-subheading">
-              A showcase of impactful projects that blend creativity, strategy, and authentic storytelling
-            </p>
-          </div>
-
-          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
-            {portfolioData.projects.map((project, idx) => (
-              <div key={project.id} className="group relative bg-white rounded-2xl overflow-hidden shadow-lg border border-slate-200 hover:shadow-2xl transition-all duration-300" data-testid={`project-card-${idx}`}>
-                <div className="relative h-64 overflow-hidden">
-                  <img
-                    src={project.image}
-                    alt={project.title}
-                    className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
-                    data-testid={`project-image-${idx}`}
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-slate-900/80 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
-                </div>
-                <div className="p-6">
-                  <div className="text-xs font-medium text-slate-500 uppercase tracking-wide mb-2" data-testid={`project-category-${idx}`}>
-                    {project.category}
-                  </div>
-                  <h3 className="text-xl font-bold text-slate-900 mb-2 group-hover:text-slate-700 transition-colors" data-testid={`project-title-${idx}`}>
-                    {project.title}
-                  </h3>
-                  <p className="text-slate-600 text-sm mb-4 line-clamp-2" data-testid={`project-description-${idx}`}>
-                    {project.description}
-                  </p>
-                  <div className="flex flex-wrap gap-2">
-                    {project.tags.map((tag, tagIdx) => (
-                      <span key={tagIdx} className="px-3 py-1 bg-slate-100 text-slate-700 rounded-full text-xs" data-testid={`project-tag-${idx}-${tagIdx}`}>
-                        {tag}
-                      </span>
-                    ))}
-                  </div>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Experience & Education Section */}
-      <section id="experience" className="py-24 bg-slate-50" data-testid="experience-section">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <h2 className="text-4xl sm:text-5xl font-serif font-bold text-slate-900 mb-16 text-center" data-testid="experience-heading">
-            Education & Experience
+      {/* Interests Carousel Section */}
+      <section id="interests" className="py-32 bg-[#f5f3f0]" data-testid="interests-section">
+        <div className="max-w-7xl mx-auto px-6 lg:px-12">
+          <h2 className="text-4xl lg:text-5xl font-bold text-slate-900 mb-16 text-center" style={{fontFamily: '"Crimson Text", serif'}} data-testid="interests-heading">
+            My Interests
           </h2>
           
-          <div className="grid lg:grid-cols-3 gap-12">
-            {/* Education Column */}
-            <div className="space-y-8">
-              <h3 className="text-2xl font-serif font-bold text-slate-900 mb-8" data-testid="education-subheading">Education</h3>
-              {portfolioData.education.map((edu, idx) => (
-                <div key={idx} className="relative pl-8 border-l-2 border-slate-200 pb-8" data-testid={`education-item-${idx}`}>
-                  <div className="absolute -left-2 top-0 w-4 h-4 bg-slate-900 rounded-full"></div>
-                  <div className="text-sm text-slate-500 mb-2" data-testid={`education-year-${idx}`}>{edu.year}</div>
-                  <h4 className="text-lg font-bold text-slate-900 mb-1" data-testid={`education-degree-${idx}`}>{edu.degree}</h4>
-                  <p className="text-slate-600" data-testid={`education-institution-${idx}`}>{edu.institution}</p>
-                  <p className="text-sm text-slate-500" data-testid={`education-location-${idx}`}>{edu.location}</p>
+          <div className="relative">
+            {/* Carousel */}
+            <div className="relative h-[500px] overflow-hidden rounded-lg shadow-2xl" data-testid="carousel">
+              {portfolioData.carouselImages.map((item, idx) => (
+                <div
+                  key={idx}
+                  className={`absolute inset-0 transition-all duration-700 ease-in-out ${
+                    idx === currentSlide ? 'opacity-100 translate-x-0' : 'opacity-0 translate-x-full'
+                  }`}
+                  data-testid={`carousel-slide-${idx}`}
+                >
+                  <img
+                    src={item.image}
+                    alt={item.tag}
+                    className="w-full h-full object-cover"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-slate-900/70 to-transparent">
+                    <div className="absolute bottom-12 left-12">
+                      <h3 className="text-4xl font-bold text-white" style={{fontFamily: '"Space Grotesk", sans-serif'}} data-testid={`carousel-tag-${idx}`}>
+                        #{item.tag}
+                      </h3>
+                    </div>
+                  </div>
                 </div>
               ))}
             </div>
 
-            {/* Experience Columns */}
-            <div className="lg:col-span-2">
-              <h3 className="text-2xl font-serif font-bold text-slate-900 mb-8" data-testid="work-experience-subheading">Work Experience</h3>
-              <div className="grid md:grid-cols-2 gap-8">
-                {portfolioData.experience.map((exp, idx) => (
-                  <div key={idx} className="relative pl-8 border-l-2 border-slate-200" data-testid={`experience-item-${idx}`}>
-                    <div className="absolute -left-2 top-0 w-4 h-4 bg-slate-900 rounded-full"></div>
-                    <div className="text-sm text-slate-500 mb-2" data-testid={`experience-year-${idx}`}>{exp.year}</div>
-                    <h4 className="text-lg font-bold text-slate-900 mb-1" data-testid={`experience-title-${idx}`}>{exp.title}</h4>
-                    <p className="text-slate-600" data-testid={`experience-company-${idx}`}>{exp.company}</p>
-                    <p className="text-sm text-slate-500" data-testid={`experience-location-${idx}`}>{exp.location}</p>
-                  </div>
-                ))}
-              </div>
+            {/* Navigation Arrows */}
+            <button
+              onClick={prevSlide}
+              className="absolute left-4 top-1/2 -translate-y-1/2 w-12 h-12 bg-white/20 backdrop-blur-sm hover:bg-white/40 rounded-full flex items-center justify-center transition-all"
+              data-testid="carousel-prev"
+            >
+              <ChevronLeft className="text-white" size={24} />
+            </button>
+            <button
+              onClick={nextSlide}
+              className="absolute right-4 top-1/2 -translate-y-1/2 w-12 h-12 bg-white/20 backdrop-blur-sm hover:bg-white/40 rounded-full flex items-center justify-center transition-all"
+              data-testid="carousel-next"
+            >
+              <ChevronRight className="text-white" size={24} />
+            </button>
+
+            {/* Slide Counter */}
+            <div className="absolute bottom-4 right-4 text-white bg-slate-900/50 backdrop-blur-sm px-4 py-2 rounded-full" data-testid="slide-counter">
+              <span className="font-bold">{currentSlide + 1}</span>
+              <span className="mx-2">/</span>
+              <span>{portfolioData.carouselImages.length}</span>
             </div>
+          </div>
+
+          {/* Interest Tags */}
+          <div className="flex flex-wrap justify-center gap-3 mt-12">
+            {portfolioData.interests.map((interest, idx) => (
+              <button
+                key={idx}
+                onClick={() => setCurrentSlide(idx)}
+                className={`px-4 py-2 rounded-full text-sm font-medium transition-all ${
+                  idx === currentSlide
+                    ? 'bg-slate-900 text-white'
+                    : 'bg-white text-slate-700 hover:bg-slate-100'
+                }`}
+                data-testid={`interest-tag-${idx}`}
+              >
+                #{interest}
+              </button>
+            ))}
           </div>
         </div>
       </section>
 
       {/* Contact Section */}
-      <section id="contact" className="py-24 bg-gradient-to-br from-slate-50 to-slate-100" data-testid="contact-section">
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center mb-12">
-            <h2 className="text-4xl sm:text-5xl font-serif font-bold text-slate-900 mb-4" data-testid="contact-heading">
-              Let's Work Together
+      <section id="contact" className="py-32 bg-white" data-testid="contact-section">
+        <div className="max-w-4xl mx-auto px-6 lg:px-12">
+          <div className="text-center mb-16">
+            <h2 className="text-4xl lg:text-5xl font-bold text-slate-900 mb-4" style={{fontFamily: '"Crimson Text", serif'}} data-testid="contact-heading">
+              Let's Connect
             </h2>
             <p className="text-lg text-slate-600" data-testid="contact-subheading">
-              Have a project in mind? Feel free to reach out!
+              Send me a message and let's create something amazing together
             </p>
           </div>
 
-          <form onSubmit={handleSubmit} className="bg-white p-8 sm:p-12 rounded-2xl shadow-xl border border-slate-200" data-testid="contact-form">
-            <div className="space-y-6">
-              <div className="grid sm:grid-cols-2 gap-6">
-                <div>
-                  <label htmlFor="name" className="block text-sm font-medium text-slate-700 mb-2">
-                    Your Name *
-                  </label>
-                  <Input
-                    id="name"
-                    name="name"
-                    type="text"
-                    required
-                    value={formData.name}
-                    onChange={handleInputChange}
-                    placeholder="John Doe"
-                    className="w-full"
-                    data-testid="contact-form-name"
-                  />
-                </div>
-                <div>
-                  <label htmlFor="email" className="block text-sm font-medium text-slate-700 mb-2">
-                    Email Address *
-                  </label>
-                  <Input
-                    id="email"
-                    name="email"
-                    type="email"
-                    required
-                    value={formData.email}
-                    onChange={handleInputChange}
-                    placeholder="john@example.com"
-                    className="w-full"
-                    data-testid="contact-form-email"
-                  />
-                </div>
-              </div>
+          <form onSubmit={handleSubmit} className="space-y-6" data-testid="contact-form">
+            <div>
+              <label htmlFor="email" className="block text-sm font-medium text-slate-700 mb-2 uppercase tracking-wider">
+                Your Email *
+              </label>
+              <Input
+                id="email"
+                name="email"
+                type="email"
+                required
+                value={formData.email}
+                onChange={handleInputChange}
+                placeholder="you@example.com"
+                className="w-full h-12 bg-[#f5f3f0] border-slate-300"
+                data-testid="contact-form-email"
+              />
+            </div>
 
-              <div>
-                <label htmlFor="subject" className="block text-sm font-medium text-slate-700 mb-2">
-                  Subject
-                </label>
-                <Input
-                  id="subject"
-                  name="subject"
-                  type="text"
-                  value={formData.subject}
-                  onChange={handleInputChange}
-                  placeholder="Project Inquiry"
-                  className="w-full"
-                  data-testid="contact-form-subject"
-                />
-              </div>
+            <div>
+              <label htmlFor="message" className="block text-sm font-medium text-slate-700 mb-2 uppercase tracking-wider">
+                Message *
+              </label>
+              <Textarea
+                id="message"
+                name="message"
+                required
+                value={formData.message}
+                onChange={handleInputChange}
+                placeholder="Tell me about your project or just say hello..."
+                rows={6}
+                className="w-full bg-[#f5f3f0] border-slate-300"
+                data-testid="contact-form-message"
+              />
+            </div>
 
-              <div>
-                <label htmlFor="message" className="block text-sm font-medium text-slate-700 mb-2">
-                  Message *
-                </label>
-                <Textarea
-                  id="message"
-                  name="message"
-                  required
-                  value={formData.message}
-                  onChange={handleInputChange}
-                  placeholder="Tell me about your project..."
-                  rows={6}
-                  className="w-full"
-                  data-testid="contact-form-message"
-                />
-              </div>
-
+            <div className="text-center pt-4">
               <Button
                 type="submit"
-                size="lg"
-                className="w-full bg-slate-900 hover:bg-slate-800"
+                className="bg-slate-900 hover:bg-slate-800 text-white px-12 py-6 text-base rounded-full group"
                 disabled={isSubmitting}
                 data-testid="contact-form-submit"
               >
                 {isSubmitting ? "Sending..." : "Send Message"}
-                <Send className="ml-2" size={18} />
+                <span className="ml-2 inline-block group-hover:translate-x-1 transition-transform">→</span>
               </Button>
             </div>
           </form>
+
+          <div className="text-center mt-12">
+            <p className="text-slate-600 mb-4">Or email me directly at:</p>
+            <a 
+              href={`mailto:${portfolioData.email}`} 
+              className="inline-flex items-center text-slate-900 hover:text-slate-700 font-medium transition-colors"
+              data-testid="email-link"
+            >
+              <Mail size={20} className="mr-2" />
+              {portfolioData.email}
+            </a>
+          </div>
         </div>
       </section>
 
       {/* Footer */}
       <footer className="bg-slate-900 text-white py-12" data-testid="footer">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="max-w-7xl mx-auto px-6 lg:px-12">
           <div className="flex flex-col md:flex-row justify-between items-center space-y-4 md:space-y-0">
             <div className="text-center md:text-left">
-              <p className="text-lg font-serif font-bold" data-testid="footer-name">Niraj K. Viradiya</p>
-              <p className="text-slate-400 text-sm mt-1" data-testid="footer-tagline">Building meaningful connections through content</p>
-            </div>
-            
-            <div className="flex space-x-6">
-              <a href={portfolioData.social.linkedin} target="_blank" rel="noopener noreferrer" className="text-slate-400 hover:text-white transition-colors" data-testid="footer-linkedin">
-                <Linkedin size={20} />
-              </a>
-              <a href={portfolioData.social.twitter} target="_blank" rel="noopener noreferrer" className="text-slate-400 hover:text-white transition-colors" data-testid="footer-twitter">
-                <Twitter size={20} />
-              </a>
-              <a href={portfolioData.social.instagram} target="_blank" rel="noopener noreferrer" className="text-slate-400 hover:text-white transition-colors" data-testid="footer-instagram">
-                <Instagram size={20} />
-              </a>
-              <a href={portfolioData.social.github} target="_blank" rel="noopener noreferrer" className="text-slate-400 hover:text-white transition-colors" data-testid="footer-github">
-                <Github size={20} />
-              </a>
+              <p className="text-lg font-bold" style={{fontFamily: '"Space Grotesk", sans-serif'}} data-testid="footer-name">Niraj K. Viradiya</p>
+              <p className="text-slate-400 text-sm mt-1" data-testid="footer-tagline">Media Creator & Community Builder</p>
             </div>
             
             <div className="text-slate-400 text-sm" data-testid="footer-copyright">
