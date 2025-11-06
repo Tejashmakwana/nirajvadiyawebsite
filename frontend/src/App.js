@@ -300,7 +300,7 @@ function App() {
       </section>
 
       {/* Skills Section */}
-      <section id="skills" className="py-24 bg-slate-50" data-testid="skills-section">
+      <section id="skills" className="py-24 bg-white" data-testid="skills-section">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <h2 className="text-4xl sm:text-5xl font-serif font-bold text-slate-900 mb-12 text-center" data-testid="skills-heading">
             My Advantages
